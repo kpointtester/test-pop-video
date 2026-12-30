@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KP-I8154 phone test</title>
+<style>body{font:16px sans-serif;margin:12px}a.b{display:block;padding:12px;margin:8px 0;background:#e8eef7;border-radius:8px;color:#123;text-decoration:none}#v{width:100%;aspect-ratio:16/9}#log{font:13px monospace;white-space:pre-wrap;word-break:break-all;background:#f4f4f4;padding:8px;margin-top:16px}.tap{width:100%;padding:18px;font-size:18px}</style></head><body><div id="app"></div><div id="log"></div>
+<script>
+var H="showcase-qa.zencite.in",V="gcc-1da2c4ac-9d5d-4b78-a118-b943ca2f1201",q=new URLSearchParams(location.search),t=q.get("t"),from=q.get("from")||"own",cdn=from==="cdn",fb=from==="backup";
+var base=cdn?"https://assets.zencite.in":"https://"+H+"/assets",app=document.getElementById("app"),log=document.getElementById("log");
+var T={bitsy:"Bitsy player",silk:"Silk player",popup:"Popup player",inline:"Inline player",reels:"Reels player"};
+function load(n){var s=document.createElement("script");s.src=fb?"kp-i8154/"+n+".js":base+"/orca/media/embed/"+n+".js";document.body.appendChild(s)}
+if(!T[t]){var h="<h3>From customer-style domain</h3>";for(var k in T)h+='<a class="b" href="?t='+k+'">'+T[k]+"</a>";h+="<h3>From CDN</h3>";for(k in T)h+='<a class="b" href="?t='+k+'&from=cdn">'+T[k]+" (CDN)</a>";h+="<h3>Backup test (files missing, must load from CDN)</h3>";for(k in T)h+='<a class="b" href="?t='+k+'&from=backup">'+T[k]+" (backup)</a>";app.innerHTML=h}
+else{var a='<p><a href="?">Back</a> <b>'+T[t]+(cdn?" (CDN)":fb?" (backup)":"")+"</b></p>";
+if(t==="bitsy"||t==="silk"){app.innerHTML=a+'<div id="v" data-video-host="'+H+'" data-kvideo-id="'+V+'" data-player-type="'+t+'" data-video-params=\'{"autoplay":false}\'></div>';load("player-silk")}
+else if(t==="reels"){app.innerHTML=a+'<div id="c" style="height:75vh"></div>';var go=function(){VXPlayer(document.getElementById("c"),{hostname:H,type:"reels",mode:"page",lightWeightPlayer:true,videoIds:[V,"gcc-d1864368-cbdc-4786-9771-d4771f2fb4bd"],defaultVideoParams:{muted:true}})};document.addEventListener("vxplayerready",go);load("player-vx")}
+else{app.innerHTML=a+'<button class="tap" data-vx-host="'+H+'" data-vx-videoid="'+V+'" data-vx-playerref="p1" data-vx-params=\'{"autoplay":true}\'>Tap to play</button>';load(t==="popup"?"player-popup-vx":"play-inline-vx")}
+var want=cdn||fb?"assets.zencite.in":H,errs=[];addEventListener("error",function(e){if(e.message)errs.push(e.message)});
+var RX=/^https:\/\/([^/]+)\/.*?((?:silk|bitsy|player-[a-z-]+|play-inline-vx|videofront-vega|player\.min|jquery[^/]*|underscore[^/]*|swiper[^/]*)\.(?:js|css))/;
+setInterval(function(){var o={},bad=0,tags={},twice=[];performance.getEntriesByType("resource").forEach(function(r){var m=r.name.match(RX);if(!m)return;var here=fb&&m[1]===location.host,ldr=here&&r.name.indexOf("/kp-i8154/")>0;o[m[2]+"  <-  "+m[1]+(ldr?"  (start script)":here?"  (missing, as planned)":"")]=1;if(!here&&m[1]!==want)bad++});
+document.querySelectorAll("script[src]").forEach(function(e){var m=e.src.match(RX);if(m&&m[1]===want){tags[m[2]]=(tags[m[2]]||0)+1;if(fb)o[m[2]+"  <-  "+m[1]]=1}});for(var n in tags)if(tags[n]>1)twice.push(n);
+var k=Object.keys(o).sort();log.textContent="Expected domain: "+want+"\n"+(!k.length?"loading...":bad?"WRONG DOMAIN: "+bad:twice.length?"LOADED TWICE: "+twice.join(", "):"ALL OK")+"\n\n"+k.join("\n")+(errs.length?"\n\nERRORS:\n"+errs.join("\n"):"")+"\n\n"+navigator.userAgent},1000)}
+</script></body></html>
